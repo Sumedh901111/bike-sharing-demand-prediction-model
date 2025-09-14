@@ -1,0 +1,11 @@
+{
+    "version": 2,
+    "builds": [
+        { "src": "api/predict.py", "use": "@vercel/python" },
+        { "src": "index.html", "use": "@vercel/static" }
+    ],
+    "routes": [
+        { "src": "/predict", "methods": ["POST"], "dest": "api/predict.py" },
+        { "src": "/", "methods": ["GET"], "dest": "/index.html" }
+    ]
+}

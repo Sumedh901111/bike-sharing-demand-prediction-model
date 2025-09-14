@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Bikes Prediction</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-tr from-purple-500 via-pink-500 to-yellow-400 min-h-screen overflow-auto">
+
+    <!-- Animated background circles -->
+    <div class="absolute top-0 left-0 w-full h-full">
+        <div class="absolute bg-white/10 rounded-full w-72 h-72 -top-20 -left-20 animate-pulse-slow"></div>
+        <div class="absolute bg-white/20 rounded-full w-96 h-96 -bottom-32 -right-24 animate-pulse-slow"></div>
+    </div>
+
+    <!-- Main card wrapper -->
+    <div class="relative z-10 flex justify-center py-10">
+        <div class="bg-white text-gray-900 p-10 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-6 text-center bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600">
+                Predict Rental Bike Demand
+            </h1>
+
+            <form id="predict-form" class="space-y-4">
+                <input type="number" step="any" name="temp" placeholder="Temperature" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" step="any" name="atemp" placeholder="Apparent Temp" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" step="any" name="hum" placeholder="Humidity" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" step="any" name="windspeed" placeholder="Windspeed" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="hour" placeholder="Hour (0-23)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="weekday" placeholder="Weekday (0-6)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="month" placeholder="Month (1-12)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="year" placeholder="Year (0 or 1)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" step="any" name="cnt_lag1" placeholder="Lag Count 1" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" step="any" name="cnt_roll3" placeholder="Rolling Count 3" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="season" placeholder="Season (1-4)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="holiday" placeholder="Holiday (0 or 1)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="workingday" placeholder="Working Day (0 or 1)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                <input type="number" name="weathersit" placeholder="Weather Situation (1-4)" required
+                    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+
+                <button type="submit"
+                    class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full w-full shadow-lg transform transition hover:scale-105">
+                    Predict
+                </button>
+            </form>
+
+            <div id="result" class="mt-6 text-2xl font-bold text-center text-purple-700"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predict-form');
+        const resultDiv = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            for (let key in data) data[key] = Number(data[key]);
+
+            resultDiv.textContent = "Predicting...";
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const json = await res.json();
+                resultDiv.textContent = `Predicted Rental Count: ${json.predicted_cnt}`;
+                gsap.fromTo(resultDiv, { scale: 0 }, { scale: 1, duration: 0.6, ease: "bounce.out" });
+            } catch (err) {
+                resultDiv.textContent = "Error occurred";
+                console.error(err);
+            }
+        });
+    </script>
+
+    <style>
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        .animate-pulse-slow { animation: pulse-slow 8s ease-in-out infinite; }
+    </style>
+
+</body>
+</html>
